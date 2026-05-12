@@ -1,0 +1,22 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "expense-tracker-pwa",
+	"compatibility_date": "2025-05-11",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"pages_build_output_dir": ".svelte-kit/cloudflare",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "expense-tracker-db",
+			"database_id": "YOUR_DATABASE_ID_HERE"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "BUCKET",
+			"bucket_name": "expense-tracker-receipts"
+		}
+	]
+}
