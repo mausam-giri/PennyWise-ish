@@ -11,7 +11,7 @@
 	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
 
 	let members = $derived(data.members);
-	let receiptUri = $state('');
+	let receiptUri = $state(page.url.searchParams.get('receiptPath') || '');
 
 	async function takePhoto() {
 		const image = await Camera.getPhoto({
