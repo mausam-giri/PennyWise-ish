@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { saveReceiptLocally } from '$lib/storage';
-	import { Camera } from '@capacitor/camera';
+	import { Camera, CameraResultType } from '@capacitor/camera';
 	import { page } from '$app/state';
 
 	let { data } = $props();
@@ -17,14 +17,12 @@
 		const image = await Camera.getPhoto({
 			quality: 90,
 			allowEditing: false,
-			resultType: 'blob' as any
+			resultType: CameraResultType.Base64
 		});
 
-		if (image.webPath) {
-			const response = await fetch(image.webPath);
-			const blob = await response.blob();
+		if (image.base64String) {
 			const fileName = `receipt_${Date.now()}.jpg`;
-			receiptUri = await saveReceiptLocally(blob, fileName);
+			receiptUri = await saveReceiptLocally(image.base64String, fileName);
 		}
 	}
 </script>
