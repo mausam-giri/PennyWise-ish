@@ -1,15 +1,45 @@
 import { processReceipt } from '$lib/ocr';
 import { onMount } from 'svelte';
+import { CapacitorShareTarget } from '@capgo/capacitor-share-target';
+import { Capacitor } from '@capacitor/core';
 
 export function useShareTarget() {
 	onMount(() => {
-		// In a real Capacitor app, we'd use a plugin like capacitor-share-target
-		// or handle the intent in MainActivity.java and pass it to the webview.
-		// For MVP, we'll provide a hook that could be triggered by the native side.
-		(window as any).handleSharedFile = async (path: string) => {
-			const data = await processReceipt(path);
-			// Redirect to /expenses/new with pre-filled data
-			window.location.href = `/expenses/new?amount=${data.amount}&title=${data.paid_to}&date=${data.date_time}`;
+		if (!Capacitor.isNativePlatform()) return;
+
+		let listener: any;
+
+		const setup = async () => {
+			listener = await CapacitorShareTarget.addListener('shareReceived', async (data: any) => {
+				console.log('Share received:', data);
+
+				const file = data.files?.[0];
+				const filePath = file?.path || file?.uri;
+
+				if (filePath) {
+					try {
+						const ocrData = await processReceipt(filePath);
+
+						// Redirect to /expenses/new with pre-filled data
+						const params = new URLSearchParams();
+						if (ocrData.amount.value) params.append('amount', ocrData.amount.value);
+						if (ocrData.paid_to.value) params.append('title', ocrData.paid_to.value);
+						if (ocrData.date_time.value) params.append('date', ocrData.date_time.value);
+
+						window.location.href = `/expenses/new?${params.toString()}`;
+					} catch (error) {
+						console.error('Error processing shared file:', error);
+					}
+				}
+			});
+		};
+
+		setup();
+
+		return () => {
+			if (listener) {
+				listener.remove();
+			}
 		};
 	});
 }
