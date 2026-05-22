@@ -33,6 +33,7 @@
 	<h1 class="text-2xl font-bold mb-4">Add Expense</h1>
 	<form method="POST" class="space-y-4">
 		<input type="hidden" name="receiptUrl" value={receiptUri} />
+		<input type="hidden" name="splitType" value="equal" />
 
 		<div>
 			<label for="groupId" class="block text-sm font-medium">Group</label>
