@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { saveReceiptLocally } from '$lib/storage';
+	import { saveReceiptLocally, blobToBase64 } from '$lib/storage';
 	import { Camera } from '@capacitor/camera';
 	import { page } from '$app/state';
 
@@ -23,8 +23,9 @@
 		if (image.webPath) {
 			const response = await fetch(image.webPath);
 			const blob = await response.blob();
+			const base64 = await blobToBase64(blob);
 			const fileName = `receipt_${Date.now()}.jpg`;
-			receiptUri = await saveReceiptLocally(blob, fileName);
+			receiptUri = await saveReceiptLocally(base64, fileName);
 		}
 	}
 </script>
