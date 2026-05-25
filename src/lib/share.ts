@@ -1,15 +1,38 @@
 import { processReceipt } from '$lib/ocr';
 import { onMount } from 'svelte';
+import { CapacitorShareTarget } from '@capgo/capacitor-share-target';
+import { goto } from '$app/navigation';
+import type { PluginListenerHandle } from '@capacitor/core';
 
 export function useShareTarget() {
 	onMount(() => {
-		// In a real Capacitor app, we'd use a plugin like capacitor-share-target
-		// or handle the intent in MainActivity.java and pass it to the webview.
-		// For MVP, we'll provide a hook that could be triggered by the native side.
-		(window as any).handleSharedFile = async (path: string) => {
-			const data = await processReceipt(path);
-			// Redirect to /expenses/new with pre-filled data
-			window.location.href = `/expenses/new?amount=${data.amount}&title=${data.paid_to}&date=${data.date_time}`;
+		let listener: PluginListenerHandle;
+
+		const initListener = async () => {
+			listener = await CapacitorShareTarget.addListener('shareReceived', async (event) => {
+				if (event.files && event.files.length > 0) {
+					const file = event.files[0];
+					// ML Kit OCR plugin generally supports images.
+					// PDFs would require extra processing to images which is out of scope for "minimal" implementation
+					// or a different plugin. We'll stick to images for now as per ML Kit limitations.
+					if (file.mimeType.startsWith('image/')) {
+						const data = await processReceipt(file.uri);
+
+						const params = new URLSearchParams();
+						if (data.amount.value) params.set('amount', data.amount.value);
+						if (data.paid_to.value) params.set('title', data.paid_to.value);
+						if (data.date_time.value) params.set('date', data.date_time.value);
+
+						goto(`/expenses/new?${params.toString()}`);
+					}
+				}
+			});
+		};
+
+		initListener();
+
+		return () => {
+			if (listener) listener.remove();
 		};
 	});
 }
