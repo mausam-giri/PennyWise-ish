@@ -5,7 +5,12 @@
 
 	let { data } = $props();
 
-	let selectedGroupId = $state(data.selectedGroupId || 0);
+	let selectedGroupId = $state(0);
+	$effect(() => {
+		if (data.selectedGroupId) {
+			selectedGroupId = data.selectedGroupId;
+		}
+	});
 	let title = $state(page.url.searchParams.get('title') || '');
 	let amount = $state(page.url.searchParams.get('amount') || '');
 	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
