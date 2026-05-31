@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { saveReceiptLocally } from '$lib/storage';
+	import { processReceipt } from '$lib/ocr';
 	import { Camera } from '@capacitor/camera';
 	import { page } from '$app/state';
 
@@ -12,19 +13,47 @@
 
 	let members = $derived(data.members);
 	let receiptUri = $state('');
+	let isProcessingOCR = $state(false);
 
 	async function takePhoto() {
-		const image = await Camera.getPhoto({
-			quality: 90,
-			allowEditing: false,
-			resultType: 'blob' as any
-		});
+		try {
+			const image = await Camera.getPhoto({
+				quality: 90,
+				allowEditing: false,
+				resultType: 'blob' as any
+			});
 
-		if (image.webPath) {
-			const response = await fetch(image.webPath);
-			const blob = await response.blob();
-			const fileName = `receipt_${Date.now()}.jpg`;
-			receiptUri = await saveReceiptLocally(blob, fileName);
+			if (image.webPath) {
+				const response = await fetch(image.webPath);
+				const blob = await response.blob();
+				const fileName = `receipt_${Date.now()}.jpg`;
+				receiptUri = await saveReceiptLocally(blob, fileName);
+
+				// Automatically trigger OCR for the taken photo
+				await handleOCR(receiptUri);
+			}
+		} catch (error) {
+			console.error('Error taking photo:', error);
+		}
+	}
+
+	async function handleOCR(uri: string) {
+		isProcessingOCR = true;
+		try {
+			const result = await processReceipt(uri);
+			if (result.amount.value) amount = result.amount.value;
+			if (result.paid_to.value) title = result.paid_to.value;
+			if (result.date_time.value) {
+				// Basic attempt to normalize date for the input[type=date]
+				const dateMatch = result.date_time.value.match(/(\d{4})-(\d{2})-(\d{2})/);
+				if (dateMatch) {
+					expenseDate = result.date_time.value;
+				}
+			}
+		} catch (error) {
+			console.error('OCR failed:', error);
+		} finally {
+			isProcessingOCR = false;
 		}
 	}
 </script>
@@ -40,6 +69,8 @@
 				<option value="">Select a group</option>
 				{#each data.groups as group}
 					<option value={group.id}>{group.name}</option>
+				{:else}
+					<option disabled>No groups available</option>
 				{/each}
 			</select>
 		</div>
@@ -64,11 +95,11 @@
 		</div>
 
 		<div class="flex gap-4 items-center">
-			<button type="button" onclick={takePhoto} class="flex-1 border p-2 rounded flex items-center justify-center gap-2">
-				📷 Take Receipt
+			<button type="button" onclick={takePhoto} disabled={isProcessingOCR} class="flex-1 border p-2 rounded flex items-center justify-center gap-2 disabled:opacity-50">
+				{isProcessingOCR ? 'Processing...' : '📷 Take Receipt'}
 			</button>
 			{#if receiptUri}
-				<span class="text-xs text-green-600 font-medium">Receipt Attached</span>
+				<span class="text-xs text-green-600 font-medium">Receipt Processed</span>
 			{/if}
 		</div>
 
