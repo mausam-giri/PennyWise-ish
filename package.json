@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "wrangler types --check && vite build",
+		"cap:sync": "npm run build && touch .svelte-kit/cloudflare/index.html && npx cap sync",
 		"preview": "wrangler pages dev .svelte-kit/cloudflare --port 4173",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "wrangler types --check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -28,9 +29,12 @@
 	},
 	"dependencies": {
 		"@capacitor/android": "^8.3.3",
+		"@capacitor/camera": "^8.2.0",
 		"@capacitor/cli": "^8.3.3",
 		"@capacitor/core": "^8.3.3",
+		"@capacitor/filesystem": "^8.1.2",
 		"@capacitor/ios": "^8.3.3",
+		"@capgo/capacitor-share-target": "^8.0.35",
 		"@pantrist/capacitor-plugin-ml-kit-text-recognition": "^8.0.0",
 		"@supabase/ssr": "^0.10.3",
 		"@supabase/supabase-js": "^2.105.4",
