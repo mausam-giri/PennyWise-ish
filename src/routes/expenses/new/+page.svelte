@@ -6,9 +6,18 @@
 	let { data } = $props();
 
 	let selectedGroupId = $state(data.selectedGroupId || 0);
-	let title = $state(page.url.searchParams.get('title') || '');
-	let amount = $state(page.url.searchParams.get('amount') || '');
-	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+	let title = $state('');
+	let amount = $state('');
+	let expenseDate = $state(new Date().toISOString().split('T')[0]);
+
+	$effect(() => {
+		const t = page.url.searchParams.get('title');
+		const a = page.url.searchParams.get('amount');
+		const d = page.url.searchParams.get('date');
+		if (t) title = t;
+		if (a) amount = a;
+		if (d) expenseDate = d;
+	});
 
 	let members = $derived(data.members);
 	let receiptUri = $state('');
