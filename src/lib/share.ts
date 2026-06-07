@@ -1,15 +1,25 @@
-import { processReceipt } from '$lib/ocr';
-import { onMount } from 'svelte';
+import { processReceipt } from './ocr';
+import { CapacitorShareTarget } from '@capgo/capacitor-share-target';
+import { goto } from '$app/navigation';
 
-export function useShareTarget() {
-	onMount(() => {
-		// In a real Capacitor app, we'd use a plugin like capacitor-share-target
-		// or handle the intent in MainActivity.java and pass it to the webview.
-		// For MVP, we'll provide a hook that could be triggered by the native side.
-		(window as any).handleSharedFile = async (path: string) => {
-			const data = await processReceipt(path);
-			// Redirect to /expenses/new with pre-filled data
-			window.location.href = `/expenses/new?amount=${data.amount}&title=${data.paid_to}&date=${data.date_time}`;
-		};
+export async function useShareTarget() {
+	CapacitorShareTarget.addListener('shareReceived', async (data: any) => {
+		if (data.files && data.files.length > 0) {
+			const file = data.files[0];
+			// Check if it's an image
+			if (file.mimeType.startsWith('image/')) {
+				const result = await processReceipt(file.uri);
+				// Redirect to /expenses/new with pre-filled data
+				const params = new URLSearchParams({
+					amount: result.amount.value,
+					title: result.paid_to.value,
+					date: result.date_time.value
+				});
+				goto(`/expenses/new?${params.toString()}`);
+			} else {
+				// For non-image files (like PDF), just go to new expense
+				goto('/expenses/new');
+			}
+		}
 	});
 }
