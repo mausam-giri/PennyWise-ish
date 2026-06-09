@@ -5,12 +5,29 @@
 
 	let { data } = $props();
 
-	let selectedGroupId = $state(data.selectedGroupId || 0);
-	let title = $state(page.url.searchParams.get('title') || '');
-	let amount = $state(page.url.searchParams.get('amount') || '');
-	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+	let selectedGroupId = $state(0);
+	let title = $state('');
+	let amount = $state('');
+	let expenseDate = $state(new Date().toISOString().split('T')[0]);
 
-	let members = $derived(data.members);
+	// Use $effect to sync props and URL parameters
+	$effect(() => {
+		if (data.selectedGroupId) {
+			selectedGroupId = data.selectedGroupId;
+		}
+	});
+
+	$effect(() => {
+		const urlTitle = page.url.searchParams.get('title');
+		const urlAmount = page.url.searchParams.get('amount');
+		const urlDate = page.url.searchParams.get('date');
+
+		if (urlTitle) title = urlTitle;
+		if (urlAmount) amount = urlAmount;
+		if (urlDate) expenseDate = urlDate;
+	});
+
+	let members = $derived(data.members || []);
 	let receiptUri = $state('');
 
 	async function takePhoto() {
@@ -59,6 +76,8 @@
 			<select name="paidBy" id="paidBy" required class="w-full border p-2 rounded">
 				{#each members as member}
 					<option value={member.id}>{member.name}</option>
+				{:else}
+					<option value="">No members found</option>
 				{/each}
 			</select>
 		</div>
