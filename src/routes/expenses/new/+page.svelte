@@ -6,11 +6,19 @@
 	let { data } = $props();
 
 	let selectedGroupId = $state(data.selectedGroupId || 0);
-	let title = $state(page.url.searchParams.get('title') || '');
-	let amount = $state(page.url.searchParams.get('amount') || '');
-	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+	let title = $state('');
+	let amount = $state('');
+	let expenseDate = $state(new Date().toISOString().split('T')[0]);
 
-	let members = $derived(data.members);
+	// Sync state with URL params reactively (useful for share target redirects)
+	$effect(() => {
+		const searchParams = page.url.searchParams;
+		if (searchParams.get('title')) title = searchParams.get('title') || '';
+		if (searchParams.get('amount')) amount = searchParams.get('amount') || '';
+		if (searchParams.get('date')) expenseDate = searchParams.get('date') || new Date().toISOString().split('T')[0];
+	});
+
+	let members = $derived(data.members || []);
 	let receiptUri = $state('');
 
 	async function takePhoto() {
@@ -59,6 +67,8 @@
 			<select name="paidBy" id="paidBy" required class="w-full border p-2 rounded">
 				{#each members as member}
 					<option value={member.id}>{member.name}</option>
+				{:else}
+					<option disabled>No members found</option>
 				{/each}
 			</select>
 		</div>
