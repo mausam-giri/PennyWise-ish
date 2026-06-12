@@ -6,25 +6,40 @@
 	let { data } = $props();
 
 	let selectedGroupId = $state(data.selectedGroupId || 0);
-	let title = $state(page.url.searchParams.get('title') || '');
-	let amount = $state(page.url.searchParams.get('amount') || '');
-	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+	let title = $state('');
+	let amount = $state('');
+	let expenseDate = $state(new Date().toISOString().split('T')[0]);
+
+	// Sync from URL search params whenever they change
+	$effect(() => {
+		const urlTitle = page.url.searchParams.get('title');
+		const urlAmount = page.url.searchParams.get('amount');
+		const urlDate = page.url.searchParams.get('date');
+
+		if (urlTitle !== null) title = urlTitle;
+		if (urlAmount !== null) amount = urlAmount;
+		if (urlDate !== null) expenseDate = urlDate;
+	});
 
 	let members = $derived(data.members);
 	let receiptUri = $state('');
 
 	async function takePhoto() {
-		const image = await Camera.getPhoto({
-			quality: 90,
-			allowEditing: false,
-			resultType: 'blob' as any
-		});
+		try {
+			const image = await Camera.getPhoto({
+				quality: 90,
+				allowEditing: false,
+				resultType: 'blob' as any
+			});
 
-		if (image.webPath) {
-			const response = await fetch(image.webPath);
-			const blob = await response.blob();
-			const fileName = `receipt_${Date.now()}.jpg`;
-			receiptUri = await saveReceiptLocally(blob, fileName);
+			if (image.webPath) {
+				const response = await fetch(image.webPath);
+				const blob = await response.blob();
+				const fileName = `receipt_${Date.now()}.jpg`;
+				receiptUri = await saveReceiptLocally(blob, fileName);
+			}
+		} catch (error) {
+			console.error('Error taking photo:', error);
 		}
 	}
 </script>
