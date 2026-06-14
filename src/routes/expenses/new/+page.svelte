@@ -1,16 +1,33 @@
 <script lang="ts">
-	import { saveReceiptLocally } from '$lib/storage';
+	import { saveReceiptLocally, blobToBase64 } from '$lib/storage';
 	import { Camera } from '@capacitor/camera';
 	import { page } from '$app/state';
 
 	let { data } = $props();
 
 	let selectedGroupId = $state(data.selectedGroupId || 0);
-	let title = $state(page.url.searchParams.get('title') || '');
-	let amount = $state(page.url.searchParams.get('amount') || '');
-	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+	let title = $state('');
+	let amount = $state('');
+	let expenseDate = $state(new Date().toISOString().split('T')[0]);
 
-	let members = $derived(data.members);
+	// Use $effect to sync search params to state for reactivity on navigation
+	$effect(() => {
+		const params = page.url.searchParams;
+		if (params.has('title')) title = params.get('title') || '';
+		if (params.has('amount')) amount = params.get('amount') || '';
+		if (params.has('date')) {
+			const d = params.get('date') || '';
+			// Simple check if it's DD-MM-YYYY and convert to YYYY-MM-DD for input[type="date"]
+			if (d.includes('-') && d.split('-')[0].length === 2) {
+				const [day, month, year] = d.split('-');
+				expenseDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+			} else {
+				expenseDate = d;
+			}
+		}
+	});
+
+	let members = $derived(data.members || []);
 	let receiptUri = $state('');
 
 	async function takePhoto() {
