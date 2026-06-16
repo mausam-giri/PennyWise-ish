@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { saveReceiptLocally } from '$lib/storage';
+	import { saveReceiptLocally, blobToBase64 } from '$lib/storage';
 	import { Camera } from '@capacitor/camera';
 	import { page } from '$app/state';
 
@@ -9,6 +9,17 @@
 	let title = $state(page.url.searchParams.get('title') || '');
 	let amount = $state(page.url.searchParams.get('amount') || '');
 	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+
+	// Reactively update fields when URL parameters change (for share target)
+	$effect(() => {
+		const newTitle = page.url.searchParams.get('title');
+		const newAmount = page.url.searchParams.get('amount');
+		const newDate = page.url.searchParams.get('date');
+
+		if (newTitle) title = newTitle;
+		if (newAmount) amount = newAmount;
+		if (newDate) expenseDate = newDate;
+	});
 
 	let members = $derived(data.members);
 	let receiptUri = $state('');
@@ -23,8 +34,9 @@
 		if (image.webPath) {
 			const response = await fetch(image.webPath);
 			const blob = await response.blob();
+			const base64Data = await blobToBase64(blob);
 			const fileName = `receipt_${Date.now()}.jpg`;
-			receiptUri = await saveReceiptLocally(blob, fileName);
+			receiptUri = await saveReceiptLocally(base64Data, fileName);
 		}
 	}
 </script>
