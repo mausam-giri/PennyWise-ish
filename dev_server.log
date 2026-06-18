@@ -1,0 +1,26 @@
+
+> app@0.0.1 dev
+> vite dev
+
+(node:110448) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+5:28:02 AM [vite] (client) Forced re-optimization of dependencies
+5:28:06 AM [vite] (ssr) [optimizer] bundling dependencies...
+5:28:06 AM [vite] (client) [optimizer] bundling dependencies...
+
+  VITE v8.0.12  ready in 9196 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+
+[1;31m[500] GET /expenses/new[0m
+Error: Your project's URL and Key are required to create a Supabase client!
+
+Check your Supabase project's API settings to find these values
+
+https://supabase.com/dashboard/project/_/settings/api
+    at createServerClient (node_modules/@supabase/ssr/dist/main/createServerClient.js:12:15)
+    at Object.handle (src/hooks.server.ts:7:26)
+5:35:58 AM [vite] (ssr) page reload .svelte-kit/generated/server/internal.js
+5:35:58 AM [vite] (ssr) page reload .svelte-kit/generated/root.svelte
+5:35:58 AM [vite] (ssr) page reload .svelte-kit/generated/root.js
