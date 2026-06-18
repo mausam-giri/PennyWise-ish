@@ -10,6 +10,17 @@
 	let amount = $state(page.url.searchParams.get('amount') || '');
 	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
 
+	// Reactively update form fields when URL search params change
+	$effect(() => {
+		const urlTitle = page.url.searchParams.get('title');
+		const urlAmount = page.url.searchParams.get('amount');
+		const urlDate = page.url.searchParams.get('date');
+
+		if (urlTitle !== null) title = urlTitle;
+		if (urlAmount !== null) amount = urlAmount;
+		if (urlDate !== null) expenseDate = urlDate;
+	});
+
 	let members = $derived(data.members);
 	let receiptUri = $state('');
 
@@ -40,6 +51,8 @@
 				<option value="">Select a group</option>
 				{#each data.groups as group}
 					<option value={group.id}>{group.name}</option>
+				{#else}
+					<option disabled>No groups found</option>
 				{/each}
 			</select>
 		</div>
@@ -59,6 +72,8 @@
 			<select name="paidBy" id="paidBy" required class="w-full border p-2 rounded">
 				{#each members as member}
 					<option value={member.id}>{member.name}</option>
+				{#else}
+					<option disabled>No members found</option>
 				{/each}
 			</select>
 		</div>
