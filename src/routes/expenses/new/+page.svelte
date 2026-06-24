@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { saveReceiptLocally } from '$lib/storage';
+	import { saveReceiptLocally, blobToBase64 } from '$lib/storage';
 	import { Camera } from '@capacitor/camera';
 	import { page } from '$app/state';
 
@@ -9,6 +9,17 @@
 	let title = $state(page.url.searchParams.get('title') || '');
 	let amount = $state(page.url.searchParams.get('amount') || '');
 	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+
+	// Update only if values are still defaults and URL params change
+	$effect(() => {
+		const urlTitle = page.url.searchParams.get('title');
+		const urlAmount = page.url.searchParams.get('amount');
+		const urlDate = page.url.searchParams.get('date');
+
+		if (urlTitle && !title) title = urlTitle;
+		if (urlAmount && !amount) amount = urlAmount;
+		if (urlDate && expenseDate === new Date().toISOString().split('T')[0]) expenseDate = urlDate;
+	});
 
 	let members = $derived(data.members);
 	let receiptUri = $state('');
@@ -23,8 +34,9 @@
 		if (image.webPath) {
 			const response = await fetch(image.webPath);
 			const blob = await response.blob();
+			const base64 = await blobToBase64(blob);
 			const fileName = `receipt_${Date.now()}.jpg`;
-			receiptUri = await saveReceiptLocally(blob, fileName);
+			receiptUri = await saveReceiptLocally(base64, fileName);
 		}
 	}
 </script>
