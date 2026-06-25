@@ -6,11 +6,29 @@
 	let { data } = $props();
 
 	let selectedGroupId = $state(data.selectedGroupId || 0);
-	let title = $state(page.url.searchParams.get('title') || '');
-	let amount = $state(page.url.searchParams.get('amount') || '');
-	let expenseDate = $state(page.url.searchParams.get('date') || new Date().toISOString().split('T')[0]);
+	let title = $state('');
+	let amount = $state('');
+	let expenseDate = $state(new Date().toISOString().split('T')[0]);
 
-	let members = $derived(data.members);
+	// Use $effect to sync pre-filled values from URL search params or props
+	$effect(() => {
+		const searchTitle = page.url.searchParams.get('title');
+		const searchAmount = page.url.searchParams.get('amount');
+		const searchDate = page.url.searchParams.get('date');
+
+		if (searchTitle && !title) title = searchTitle;
+		if (searchAmount && !amount) amount = searchAmount;
+		if (searchDate && expenseDate === new Date().toISOString().split('T')[0]) expenseDate = searchDate;
+	});
+
+	// Handle initial state from data prop if available
+	$effect(() => {
+		if (data.selectedGroupId && !selectedGroupId) {
+			selectedGroupId = data.selectedGroupId;
+		}
+	});
+
+	let members = $derived(data.members || []);
 	let receiptUri = $state('');
 
 	async function takePhoto() {
