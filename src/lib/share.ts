@@ -1,15 +1,41 @@
+import { CapacitorShareTarget } from '@capgo/capacitor-share-target';
 import { processReceipt } from '$lib/ocr';
 import { onMount } from 'svelte';
+import { goto } from '$app/navigation';
+import { Capacitor } from '@capacitor/core';
 
 export function useShareTarget() {
 	onMount(() => {
-		// In a real Capacitor app, we'd use a plugin like capacitor-share-target
-		// or handle the intent in MainActivity.java and pass it to the webview.
-		// For MVP, we'll provide a hook that could be triggered by the native side.
-		(window as any).handleSharedFile = async (path: string) => {
-			const data = await processReceipt(path);
-			// Redirect to /expenses/new with pre-filled data
-			window.location.href = `/expenses/new?amount=${data.amount}&title=${data.paid_to}&date=${data.date_time}`;
+		if (!Capacitor.isNativePlatform()) {
+			return;
+		}
+
+		const listenerPromise = CapacitorShareTarget.addListener('shareReceived', async (event) => {
+			console.log('Share received:', event);
+
+			if (event.files && event.files.length > 0) {
+				const file = event.files[0];
+
+				// Only process images for OCR
+				if (file.mimeType.startsWith('image/')) {
+					const data = await processReceipt(file.uri);
+
+					const params = new URLSearchParams({
+						amount: data.amount.value,
+						title: data.paid_to.value,
+						date: data.date_time.value
+					});
+
+					goto(`/expenses/new?${params.toString()}`);
+				} else {
+					// For PDFs or other files, just redirect to manual entry
+					goto('/expenses/new');
+				}
+			}
+		});
+
+		return () => {
+			listenerPromise.then(l => l.remove());
 		};
 	});
 }
