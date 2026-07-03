@@ -24,13 +24,17 @@
 		"tailwindcss": "^4.2.2",
 		"typescript": "^6.0.2",
 		"vite": "^8.0.7",
+		"vitest": "^4.1.9",
 		"wrangler": "^4.81.0"
 	},
 	"dependencies": {
 		"@capacitor/android": "^8.3.3",
+		"@capacitor/camera": "^8.2.0",
 		"@capacitor/cli": "^8.3.3",
 		"@capacitor/core": "^8.3.3",
+		"@capacitor/filesystem": "^8.1.2",
 		"@capacitor/ios": "^8.3.3",
+		"@capgo/capacitor-share-target": "^8.0.43",
 		"@pantrist/capacitor-plugin-ml-kit-text-recognition": "^8.0.0",
 		"@supabase/ssr": "^0.10.3",
 		"@supabase/supabase-js": "^2.105.4",
